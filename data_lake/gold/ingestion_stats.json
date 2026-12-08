@@ -1,0 +1,17 @@
+{
+  "mode": "batch",
+  "source": "data_official/*.jsonl",
+  "bronze": 9099,
+  "silver": 9099,
+  "textes_vides_retires": 0,
+  "par_langue": {
+    "fr": 3033,
+    "en": 3033,
+    "ar": 3033
+  },
+  "par_split": {
+    "train": 5517,
+    "validation": 972,
+    "test": 2610
+  }
+}

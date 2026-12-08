@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>livrable1_etude_prealable</title>
+  <style>
+
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">body {
+font-family: "Palatino Linotype", Palatino, Georgia, serif;
+font-size: 12pt;
+line-height: 1.45;
+max-width: 18cm;
+margin: 1.6cm auto;
+color: #111;
+}
+h1 { font-size: 18pt; margin-bottom: 0.4em; }
+h2 { font-size: 14pt; margin-top: 1.3em; }
+table { border-collapse: collapse; width: 100%; margin: 0.8em 0; }
+th, td { border: 1px solid #bbb; padding: 4px 8px; text-align: left; }
+code { font-family: Menlo, monospace; font-size: 10pt; }
+pre { background: #f4f4f4; padding: 8px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1 id="livrable-1-étude-préalable">Livrable 1 — Étude préalable</h1>
+<p>Module Fouille de données massives, Master IA, M2, semestre 1. Projet
+individuel.<br />
+Sujet : les réseaux sociaux.</p>
+<h2 id="choix-du-sujet-et-justification">1. Choix du sujet et
+justification</h2>
+<p>Le projet s’appelle SocialPulse. Il étudie des publications courtes
+de Twitter en français, en anglais et en arabe, pour en tirer deux
+informations : le sentiment (négatif, neutre, positif) et les thèmes
+propres à chaque langue.</p>
+<p>Ce sujet est adapté au module. Une publication de réseau social est
+un texte court, libre, bruité et souvent multilingue. On ne peut pas
+l’exploiter avec un tableau : il faut une chaîne qui ingère les
+messages, les stocke, les fouille et les montre.</p>
+<h2 id="problématique-et-solution">2. Problématique et solution</h2>
+<p><strong>Problématique.</strong> Comment dégager l’opinion et les
+thèmes d’un corpus de publications courtes, multilingues et non
+structurées, avec un pipeline reproductible de la source jusqu’à la
+visualisation ?</p>
+<p><strong>Solution.</strong> Un lac en trois niveaux, puis deux
+analyses.</p>
+<ol type="1">
+<li>Source : le jeu annoté Cardiff NLP
+<code>tweet_sentiment_multilingual</code>, déjà découpé en train,
+validation et test.</li>
+<li>Ingestion en batch : les fichiers JSONL deviennent un Parquet brut
+(bronze), puis un Parquet nettoyé (silver).</li>
+<li>Spark calcule les effectifs de sentiment et les mots fréquents.</li>
+<li>Un modèle par langue (TF-IDF et régression logistique) prédit le
+sentiment.</li>
+<li>Une ACP et un K-means, séparés par langue, dégagent les thèmes.</li>
+<li>Streamlit affiche ces résultats et classe un texte saisi.</li>
+</ol>
+<p>Le nettoyage retire les URL, les mentions et les échappements du type
+<code>\u2019</code>. Les modèles et les thèmes utilisent ce texte
+nettoyé.</p>
+<h2 id="sources-des-données-justifiées-par-les-3-v">3. Sources des
+données, justifiées par les 3 V</h2>
+<p>Source publique : <a href="https://huggingface.co/datasets/cardiffnlp/tweet_sentiment_multilingual">cardiffnlp/tweet_sentiment_multilingual</a>,
+configurations french, english et arabic. Le script
+<code>prepare_datasets.py</code> télécharge les fichiers. Les labels
+d’origine sont conservés : 0 négatif, 1 neutre, 2 positif.</p>
+<p>Volume mesuré après ingestion :</p>
+<table>
+<thead>
+<tr>
+<th>Découpage</th>
+<th style="text-align: right;">Textes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Train</td>
+<td style="text-align: right;">5 517</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td style="text-align: right;">972</td>
+</tr>
+<tr>
+<td>Test</td>
+<td style="text-align: right;">2 610</td>
+</tr>
+<tr>
+<td>Total</td>
+<td style="text-align: right;">9 099</td>
+</tr>
+</tbody>
+</table>
+<p>Chaque langue compte 3 033 textes. Chaque classe en compte 1 011 par
+langue : le jeu est équilibré. Le nettoyage n’a retiré aucun texte.</p>
+<p><strong>Volume.</strong> Un réseau social produit bien plus que 9 099
+messages. Ce corpus est un extrait déjà annoté, retenu parce qu’il
+permet de mesurer un modèle. Le Parquet et le job Spark ne dépendent pas
+de cette taille : le même enchaînement lit un fichier plus grand.</p>
+<p><strong>Vélocité.</strong> Sur la plateforme, les messages arrivent
+en continu. Ici la source est un fichier figé. L’ingestion exécutée est
+donc un batch. Un micro-batch ou un flux supposerait une API live, qui
+n’est pas disponible.</p>
+<p><strong>Variété.</strong> C’est le V le plus net. Le texte est libre,
+court, en trois langues et trois classes. Dans ce jeu, le français parle
+surtout d’écologie et d’énergie, l’anglais est de la conversation
+générale, l’arabe mêle actualité, personnalités et loisirs. Les URL, les
+mentions et les échappements ajoutent du bruit.</p>
+<p>Le jeu ne contient ni date, ni auteur, ni nombre de likes. On ne
+trace donc pas une évolution dans le temps : on mesure des fréquences et
+des thèmes.</p>
+</body>
+</html>

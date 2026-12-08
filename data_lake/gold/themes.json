@@ -1,0 +1,206 @@
+[
+  {
+    "langue": "fr",
+    "n": 1839,
+    "k": 4,
+    "variance_expliquee": [
+      0.0114,
+      0.0097
+    ],
+    "variance_expliquee_totale": 0.0212,
+    "themes": [
+      {
+        "theme": 1,
+        "taille": 1364,
+        "mots": [
+          "écologie",
+          "énergie",
+          "écosystème",
+          "éoliennes",
+          "renouvelables",
+          "énergies",
+          "solaire",
+          "écologistes"
+        ]
+      },
+      {
+        "theme": 2,
+        "taille": 184,
+        "mots": [
+          "climatique",
+          "réchauffement",
+          "changement",
+          "climat",
+          "contre",
+          "acidification",
+          "océans",
+          "comprendre"
+        ]
+      },
+      {
+        "theme": 3,
+        "taille": 104,
+        "mots": [
+          "durable",
+          "développement",
+          "commission",
+          "dd",
+          "ecologie",
+          "btp",
+          "prix",
+          "applique"
+        ]
+      },
+      {
+        "theme": 4,
+        "taille": 187,
+        "mots": [
+          "ecologie",
+          "biodiversité",
+          "environnement",
+          "animaux",
+          "royal",
+          "mediaterre",
+          "ségolène",
+          "ministre"
+        ]
+      }
+    ]
+  },
+  {
+    "langue": "en",
+    "n": 1839,
+    "k": 4,
+    "variance_expliquee": [
+      0.0067,
+      0.005
+    ],
+    "variance_expliquee_totale": 0.0116,
+    "themes": [
+      {
+        "theme": 1,
+        "taille": 130,
+        "mots": [
+          "saturday",
+          "who",
+          "going",
+          "me",
+          "see",
+          "night",
+          "out",
+          "like"
+        ]
+      },
+      {
+        "theme": 2,
+        "taille": 294,
+        "mots": [
+          "tomorrow",
+          "going",
+          "will",
+          "day",
+          "can",
+          "get",
+          "go",
+          "school"
+        ]
+      },
+      {
+        "theme": 3,
+        "taille": 1126,
+        "mots": [
+          "1st",
+          "friday",
+          "sunday",
+          "2nd",
+          "night",
+          "like",
+          "3rd",
+          "time"
+        ]
+      },
+      {
+        "theme": 4,
+        "taille": 289,
+        "mots": [
+          "may",
+          "think",
+          "like",
+          "no",
+          "up",
+          "all",
+          "one",
+          "people"
+        ]
+      }
+    ]
+  },
+  {
+    "langue": "ar",
+    "n": 1839,
+    "k": 4,
+    "variance_expliquee": [
+      0.0107,
+      0.0099
+    ],
+    "variance_expliquee_totale": 0.0206,
+    "themes": [
+      {
+        "theme": 1,
+        "taille": 1631,
+        "mots": [
+          "بيونسيه",
+          "بوتر",
+          "هاري",
+          "الله",
+          "جستن",
+          "السعودية",
+          "أبل",
+          "بيبر"
+        ]
+      },
+      {
+        "theme": 2,
+        "taille": 101,
+        "mots": [
+          "يا",
+          "سيسي",
+          "مصر",
+          "انت",
+          "الله",
+          "السيسي",
+          "ولا",
+          "دي"
+        ]
+      },
+      {
+        "theme": 3,
+        "taille": 60,
+        "mots": [
+          "أوباما",
+          "باراك",
+          "الرئيس",
+          "الأميركي",
+          "الأمريكي",
+          "ترامب",
+          "الأبيض",
+          "محمد"
+        ]
+      },
+      {
+        "theme": 4,
+        "taille": 47,
+        "mots": [
+          "بوكيمون",
+          "جو",
+          "لعبة",
+          "لو",
+          "قو",
+          "مش",
+          "مو",
+          "يدور"
+        ]
+      }
+    ]
+  }
+]

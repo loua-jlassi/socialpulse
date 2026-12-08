@@ -1,0 +1,8 @@
+{
+  "moteur": "Apache Spark",
+  "master": "local[*]",
+  "java_home": "/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home",
+  "lignes_lues": 9099,
+  "comptages": "/Users/louajlassi/Desktop/SocialPulse/data_lake/gold/comptages_sentiment",
+  "mots_frequents": "/Users/louajlassi/Desktop/SocialPulse/data_lake/gold/mots_frequents"
+}

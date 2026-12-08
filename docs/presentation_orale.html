@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>presentation_orale</title>
+  <style>
+
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css">body {
+font-family: "Palatino Linotype", Palatino, Georgia, serif;
+font-size: 12pt;
+line-height: 1.45;
+max-width: 18cm;
+margin: 1.6cm auto;
+color: #111;
+}
+h1 { font-size: 18pt; margin-bottom: 0.4em; }
+h2 { font-size: 14pt; margin-top: 1.3em; }
+table { border-collapse: collapse; width: 100%; margin: 0.8em 0; }
+th, td { border: 1px solid #bbb; padding: 4px 8px; text-align: left; }
+code { font-family: Menlo, monospace; font-size: 10pt; }
+pre { background: #f4f4f4; padding: 8px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1 id="présentation-orale-socialpulse">Présentation orale —
+SocialPulse</h1>
+<p>À dire dans l’ordre de la fiche. Environ six minutes, puis la
+démo.</p>
+<h2 id="contexte-et-3-v">1. Contexte et 3 V</h2>
+<p>Je travaille sur des publications de réseaux sociaux. Le projet
+s’appelle SocialPulse : des tweets en français, en anglais et en arabe.
+Je veux en sortir le sentiment, négatif, neutre ou positif, et les
+thèmes de chaque langue.</p>
+<p>C’est un sujet big data par le type de données, pas par les 9 099
+lignes que j’ai sur la machine.</p>
+<ul>
+<li><strong>Volume.</strong> Twitter produit beaucoup plus que ça.
+J’utilise un extrait annoté, Cardiff NLP, pour pouvoir mesurer le
+modèle. Le Parquet et Spark liraient un fichier plus grand sans changer
+le programme.</li>
+<li><strong>Vélocité.</strong> Les messages arrivent en continu sur la
+plateforme. Mon fichier, lui, est figé. J’ai donc ingéré en batch.</li>
+<li><strong>Variété.</strong> Texte libre, trois langues, trois classes,
+avec des liens et des mentions. Le français de ce jeu parle d’écologie,
+l’anglais est de la conversation, l’arabe cite des personnes et des
+lieux.</li>
+</ul>
+<h2 id="problématique-solution-outils">2. Problématique, solution,
+outils</h2>
+<p>La question : comment passer de ces textes courts à une opinion et à
+des thèmes, de façon reproductible ?</p>
+<p>La chaîne est : JSONL, Parquet bronze, Parquet silver nettoyé, Spark,
+puis deux analyses, puis Streamlit.</p>
+<ul>
+<li><strong>Ingestion en batch</strong>, parce que la source n’est pas
+un flux.</li>
+<li><strong>Stockage MinIO</strong>, API S3, bucket
+<code>socialpulse</code>. Bronze, silver et gold sont des préfixes. La
+console est sur le port 9001. Le même code viserait un bucket cloud en
+changeant l’adresse. Le calcul Spark, lui, reste en local.</li>
+<li><strong>Spark 4.3 en local</strong>, avec Java 21.
+<code>groupBy</code> pour les sentiments, <code>reduceByKey</code> pour
+les mots. C’est le MapReduce. Spark a lu 9 099 lignes.</li>
+<li><strong>Réduction</strong> : K-means, 4 groupes, dans l’espace
+TF-IDF, une langue à la fois. L’ACP à deux axes sert au graphique. Elle
+n’explique que 2,12 % de la variance en français, 1,16 % en anglais,
+2,06 % en arabe.</li>
+<li><strong>Fouille</strong> : TF-IDF et régression logistique, un
+modèle par langue, évalué sur le test.</li>
+<li><strong>Visualisation</strong> : Streamlit et Plotly, qui lisent les
+fichiers déjà calculés.</li>
+</ul>
+<h2 id="les-données">3. Les données</h2>
+<p>Source : <code>cardiffnlp/tweet_sentiment_multilingual</code>.</p>
+<ul>
+<li>9 099 textes après nettoyage, aucun texte vide retiré.</li>
+<li>3 033 par langue.</li>
+<li>Train 5 517, validation 972, test 2 610.</li>
+<li>1 011 textes par classe et par langue : le jeu est équilibré.</li>
+<li>Labels : 0 négatif, 1 neutre, 2 positif.</li>
+<li>Pas de date, pas d’auteur, pas de likes.</li>
+</ul>
+<p>Sur le test, 870 textes par langue, 290 par classe. Macro-F1 :
+<strong>0,555 en français, 0,488 en anglais, 0,430 en arabe</strong>. Le
+hasard est à 0,333. Le français est le plus stable. L’arabe baisse entre
+la validation (0,595) et le test (0,430). La classe neutre est la plus
+faible en anglais et en arabe.</p>
+<p>Thèmes français : écologie et énergie (1 364 textes), climat (184),
+développement durable (104), biodiversité (187). Spark retrouve les
+mêmes mots : <code>ecologie</code> 301 fois, <code>climatique</code>
+295, <code>énergie</code> 242.</p>
+<h2 id="démonstration">4. Démonstration</h2>
+<p>Lancer d’abord, si l’écran n’est pas ouvert :</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">streamlit</span> run app.py</span></code></pre></div>
+<p>Puis, dans l’ordre Source, Ingestion, Stockage, Analyse,
+Visualisation :</p>
+<ol type="1">
+<li><strong>Pipeline.</strong> Montrer le bucket MinIO
+<code>socialpulse</code> (console, port 9001), 9 099 lignes silver,
+9 099 lignes lues par Spark, master <code>local[*]</code>, et le
+tableau des outils.</li>
+<li><strong>Accueil.</strong> Montrer les trois langues et les barres de
+sentiment, toutes à 1 011, puis le tableau des scores de test.</li>
+<li><strong>Tendances</strong>, langue Français. Dire que ce top vient
+du <code>reduceByKey</code>, pas d’un recalcul dans la page.</li>
+<li><strong>Détection des thèmes</strong>, langue Français. Lire les
+quatre thèmes, puis le nuage ACP. Rappeler que deux axes n’expliquent
+que 2,1 % de la variance.</li>
+<li><strong>Analyse des sentiments</strong>, langue Français. Montrer le
+F1 du négatif, 0,642. Taper : « Catastrophe écologique, les océans sont
+en danger. » Le modèle répond <strong>Négatif</strong>.</li>
+<li><strong>Publications.</strong> Filtrer Français et chercher
+<code>éoliennes</code> pour montrer les textes derrière les thèmes.</li>
+</ol>
+<h2 id="phrase-de-fin">Phrase de fin</h2>
+<p>J’ai un pipeline mesuré sur un extrait annoté de 9 099 tweets.
+L’ingestion est en batch parce que le fichier est figé. Le lac est dans
+MinIO, API S3. Spark lit <code>s3a://socialpulse/...</code> et le calcul
+reste en local. Les scores sont au-dessus du hasard, et le français est
+le seul jeu où les thèmes sont nets.</p>
+</body>
+</html>

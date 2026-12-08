@@ -1,0 +1,14 @@
+body {
+  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 12pt;
+  line-height: 1.45;
+  max-width: 18cm;
+  margin: 1.6cm auto;
+  color: #111;
+}
+h1 { font-size: 18pt; margin-bottom: 0.4em; }
+h2 { font-size: 14pt; margin-top: 1.3em; }
+table { border-collapse: collapse; width: 100%; margin: 0.8em 0; }
+th, td { border: 1px solid #bbb; padding: 4px 8px; text-align: left; }
+code { font-family: Menlo, monospace; font-size: 10pt; }
+pre { background: #f4f4f4; padding: 8px; white-space: pre-wrap; }

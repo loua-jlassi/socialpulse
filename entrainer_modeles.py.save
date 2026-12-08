@@ -1,0 +1,82 @@
+
+import json
+from pathlib import Path
+
+import joblib
+import pandas as pd
+from sklearn.pipeline import Pipeline
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, f1_score, classification_report
+
+BASE = Path(__file__).resolve().parent
+DATA = BASE / "data_official"
+MODELS = BASE / "modeles"
+MODELS.mkdir(exist_ok=True)
+
+LABELS = {0: "Négatif", 1: "Neutre", 2: "Positif"}
+
+def charger_jsonl(chemin):
+    with open(chemin, "r", encoding="utf-8") as fichier:
+        lignes = [json.loads(ligne) for ligne in fichier if ligne.strip()]
+    df = pd.DataFrame(lignes)
+
+    # Adapter les noms de colonnes si nécessaire
+    if "text" not in df.columns or "label" not in df.columns:
+        raise ValueError(
+            f"Colonnes trouvées dans {chemin}: {list(df.columns)}. "
+            "Le script attend les colonnes 'text' et 'label'."
+        )
+
+    df["text"] = df["text"].fillna("").astype(str)
+    df["label"] = df["label"].astype(int)
+    return df
+
+for langue in ["fr", "en", "ar"]:
+    print("\n" + "=" * 55)
+    print(f"ENTRAÎNEMENT : {langue.upper()}")
+    print("=" * 55)
+
+    train = charger_jsonl(DATA / f"train_{langue}.jsonl")
+    validation = charger_jsonl(DATA / f"validation_{langue}.jsonl")
+    test = charger_jsonl(DATA / f"test_{langue}.jsonl")
+
+    modele = Pipeline([
+        ("tfidf", TfidfVectorizer(
+            max_features=10000,
+            ngram_range=(1, 2),
+            sublinear_tf=True
+        )),
+        ("classification", LogisticRegression(
+            max_iter=2000,
+            random_state=42
+        ))
+    ])
+
+    modele.fit(train["text"], train["label"])
+
+    predictions_val = modele.predict(validation["text"])
+    print("\nValidation")
+    print("Accuracy :", round(accuracy_score(validation["label"], predictions_val), 4))
+    print("Macro-F1 :", round(f1_score(validation["label"], predictions_val, average="macro"), 4))
+
+    predictions_test = modele.predict(test["text"])
+    print("\nTest final")
+    print("Accuracy :", round(accuracy_score(test["label"], predictions_test), 4))
+    print("Macro-F1 :", round(f1_score(test["label"], predictions_test, average="macro"), 4))
+    print("\nRapport par classe :")
+    print(classification_report(
+        test["label"],
+        predictions_test,
+        labels=[0, 1, 2],
+        target_names=[LABELS[0], LABELS[1], LABELS[2]],
+        zero_division=0
+    ))
+
+    destination = MODELS / f"sentiment_{langue}.joblib"
+    joblib.dump(modele, destination)
+    print(f"Modèle enregistré : {destination}")
+
+print("\nEntraînement terminé pour les trois langues.")
+nano entrainer_modeles.py
+O

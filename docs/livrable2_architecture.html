@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>livrable2_architecture</title>
+  <style>
+
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css">body {
+font-family: "Palatino Linotype", Palatino, Georgia, serif;
+font-size: 12pt;
+line-height: 1.45;
+max-width: 18cm;
+margin: 1.6cm auto;
+color: #111;
+}
+h1 { font-size: 18pt; margin-bottom: 0.4em; }
+h2 { font-size: 14pt; margin-top: 1.3em; }
+table { border-collapse: collapse; width: 100%; margin: 0.8em 0; }
+th, td { border: 1px solid #bbb; padding: 4px 8px; text-align: left; }
+code { font-family: Menlo, monospace; font-size: 10pt; }
+pre { background: #f4f4f4; padding: 8px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1 id="livrable-2-architecture-pipeline-et-visualisation">Livrable 2 —
+Architecture, pipeline et visualisation</h1>
+<p>Module Fouille de données massives. Projet SocialPulse.<br />
+Le chemin exécuté est : JSONL, bronze Parquet, silver nettoyé, Spark,
+modèle et ACP / K-means, écran Streamlit.</p>
+<h2 id="ingestion">1. Ingestion</h2>
+<p><strong>Outil retenu : batch Python</strong>
+(<code>pipeline/ingestion.py</code>).</p>
+<p>La source est un dump historique déjà annoté, pas un flux. Le batch
+est donc le mode qui correspond aux fichiers. Le script lit les neuf
+JSONL (trois langues, trois découpages), écrit le brut dans
+le bucket MinIO <code>socialpulse</code>, sous
+<code>bronze/tweets.parquet</code>, puis le texte nettoyé sous
+<code>silver/tweets.parquet</code>.</p>
+<p>Résultat mesuré : 9 099 lignes en bronze, 9 099 en silver, 0 texte
+vide retiré.</p>
+<p>Un micro-batch ou un streaming se justifierait pour une API qui
+pousse des messages en continu. Cette API n’est pas dans le projet, donc
+ces deux modes ne sont pas lancés.</p>
+<h2 id="stockage">2. Stockage</h2>
+<p><strong>Outil retenu : MinIO, API S3, bucket
+<code>socialpulse</code>.</strong></p>
+<p>Parquet reste le format des objets. MinIO est un stockage objet, la
+même API qu’Amazon S3. L’ingestion écrit
+<code>s3a://socialpulse/bronze/tweets.parquet</code> et
+<code>s3a://socialpulse/silver/tweets.parquet</code>. Spark lit le silver
+et écrit le gold dans ce bucket. La console est sur
+<code>http://127.0.0.1:9001</code>. Le serveur tourne sur cette machine
+pour la démo. Changer l’endpoint enverrait les mêmes objets vers un
+bucket cloud.</p>
+<table>
+<thead>
+<tr>
+<th>Niveau</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bronze</td>
+<td>Texte d’origine, label, langue, découpage</td>
+</tr>
+<tr>
+<td>Silver</td>
+<td>Même schéma, texte nettoyé</td>
+</tr>
+<tr>
+<td>Gold</td>
+<td>Comptages Spark, mots fréquents, coordonnées ACP, thèmes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="traitement">3. Traitement</h2>
+<p><strong>Outil retenu : Apache Spark 4.3, master
+<code>local[*]</code>, Java Temurin 21</strong>
+(<code>pipeline/spark_traitement.py</code>).</p>
+<p>Le job lit les 9 099 lignes silver. Deux calculs y sont faits :</p>
+<ul>
+<li>un <code>groupBy</code> sur la langue et le label, qui donne les
+effectifs de sentiment (1 011 textes par classe et par langue) ;</li>
+<li>un <code>flatMap</code> puis un <code>reduceByKey</code> sur les
+mots, qui donne le top 30 par langue. C’est le schéma MapReduce :
+émettre des paires (mot, 1), puis additionner.</li>
+</ul>
+<p>Le mode local exécute ce programme sur les cœurs de la machine. Sur
+un cluster, on changerait le master, pas le calcul.</p>
+<h2 id="réduction-des-données">4. Réduction des données</h2>
+<p><strong>Outils retenus : ACP (<code>PCA</code>, deux axes) et K-means
+(k = 4), une langue à la fois</strong>
+(<code>pipeline/reduction.py</code>).</p>
+<p>Le calcul porte sur les 1 839 textes d’entraînement de chaque langue.
+Le K-means regroupe dans l’espace TF-IDF. L’ACP ne sert qu’à projeter
+ces textes sur un graphique. Mélanger les trois langues produirait des
+groupes par langue, pas par sujet.</p>
+<p>Variance expliquée par les deux axes : 2,12 % en français, 1,16 % en
+anglais, 2,06 % en arabe. C’est attendu pour des textes courts : le
+graphique montre les groupes, il ne résume pas le corpus.</p>
+<p>Thèmes obtenus :</p>
+<ul>
+<li>Français : écologie et énergie (1 364 textes), réchauffement
+climatique (184), développement durable (104), biodiversité et décision
+politique (187).</li>
+<li>Anglais : conversation du quotidien. Les groupes tournent autour de
+moments (<code>friday</code>, <code>tomorrow</code>,
+<code>saturday</code>) plus que d’un sujet d’actualité.</li>
+<li>Arabe : un grand groupe de noms souvent cités, puis des groupes plus
+petits (actualité égyptienne, politique américaine, jeu Pokémon).</li>
+</ul>
+<p>La fouille supervisée est séparée de ce regroupement. Un modèle par
+langue, TF-IDF (1–2 grammes, 10 000 traits) et régression logistique,
+est entraîné sur le silver et évalué sur le test, qui n’a pas servi à
+l’apprentissage.</p>
+<table>
+<thead>
+<tr>
+<th>Langue</th>
+<th style="text-align: right;">Accuracy test</th>
+<th style="text-align: right;">Macro-F1 test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Français</td>
+<td style="text-align: right;">0,558</td>
+<td style="text-align: right;">0,555</td>
+</tr>
+<tr>
+<td>Anglais</td>
+<td style="text-align: right;">0,494</td>
+<td style="text-align: right;">0,488</td>
+</tr>
+<tr>
+<td>Arabe</td>
+<td style="text-align: right;">0,431</td>
+<td style="text-align: right;">0,430</td>
+</tr>
+</tbody>
+</table>
+<p>Le hasard pour trois classes équilibrées est 0,333. Les trois modèles
+sont au-dessus. Le test compte 870 textes par langue, soit 290 par
+classe. F1 par classe sur le test : français 0,642 / 0,550 / 0,472,
+anglais 0,548 / 0,399 / 0,518, arabe 0,467 / 0,365 / 0,458 (négatif,
+neutre, positif).</p>
+<h2 id="visualisation">5. Visualisation</h2>
+<p><strong>Outil retenu : Python, Streamlit et Plotly</strong>
+(<code>app.py</code>).</p>
+<p>L’écran lit les fichiers produits par le pipeline. Il ne recalcule
+pas les comptages Spark ni les thèmes.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Page</th>
+<th>Ce qu’elle montre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accueil</td>
+<td>9 099 publications, 3 langues, effectifs Spark, scores de test</td>
+</tr>
+<tr>
+<td>Analyse des sentiments</td>
+<td>Métriques par classe et classement d’un texte saisi</td>
+</tr>
+<tr>
+<td>Détection des thèmes</td>
+<td>Mots des 4 thèmes et projection ACP</td>
+</tr>
+<tr>
+<td>Tendances</td>
+<td>Top des mots calculé par Spark</td>
+</tr>
+<tr>
+<td>Publications</td>
+<td>Filtre par langue, sentiment et mot</td>
+</tr>
+<tr>
+<td>Pipeline</td>
+<td>Les étapes, les outils et les volumes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="relancer">6. Relancer</h2>
+<p>Depuis le dossier du projet, avec le Python de l’environnement
+virtuel :</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> executer_pipeline.py</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">streamlit</span> run app.py</span></code></pre></div>
+<h2 id="limites">7. Limites</h2>
+<ul>
+<li>9 099 tweets annotés ne sont pas le débit d’un réseau social.
+L’expérience est faite sur un extrait mesurable.</li>
+<li>Le stockage est MinIO, API S3, bucket <code>socialpulse</code>, lancé
+sur cette machine. Spark lit ce bucket en <code>s3a://</code>. Le calcul
+reste en <code>local[*]</code> : le cluster de calcul n’est pas
+déployé.</li>
+<li>Il n’y a pas de date dans le jeu, donc pas de courbe dans le
+temps.</li>
+<li>L’anglais et l’arabe restent plus difficiles que le français. Un
+texte très court, avec des noms propres, se prête mal à un modèle
+linéaire.</li>
+<li>Quelques entités HTML (<code>&amp;amp;</code>) restent visibles dans
+certains textes.</li>
+</ul>
+</body>
+</html>

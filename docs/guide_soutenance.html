@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SocialPulse — guide de soutenance</title>
+<style>
+  @page { margin: 16mm 14mm; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #1f2937; line-height: 1.45; font-size: 12pt; }
+  h1 { font-family: Arial, sans-serif; color: #0f3a5f; font-size: 22pt; margin: 0 0 0.4em; }
+  h2 { font-family: Arial, sans-serif; color: #0f3a5f; font-size: 16pt; margin: 1.1em 0 0.3em; border-bottom: 2px solid #0d7a6f; padding-bottom: 0.15em; page-break-after: avoid; }
+  h3 { font-family: Arial, sans-serif; color: #0d7a6f; font-size: 13pt; margin: 0.9em 0 0.2em; page-break-after: avoid; }
+  p, li { margin: 0.25em 0; }
+  code { font-family: Menlo, monospace; font-size: 10pt; background: #f4f7fb; padding: 0 0.2em; }
+  pre { background: #f4f7fb; padding: 8px 10px; font-family: Menlo, monospace; font-size: 10pt; white-space: pre-wrap; }
+  table { border-collapse: collapse; width: 100%; margin: 0.6em 0 0.8em; page-break-inside: avoid; }
+  th, td { border: 1px solid #d5dee8; padding: 4px 8px; text-align: left; vertical-align: top; font-size: 11pt; }
+  th { background: #f4f7fb; color: #0f3a5f; }
+  hr { border: none; border-top: 1px solid #d5dee8; margin: 1em 0; }
+</style>
+</head>
+<body>
+<h1>SocialPulse — tout ce qu’il faut pour comprendre et présenter</h1>
+<p>Module Fouille de données massives, Master IA, M2.</p>
+<p>Projet individuel. Sujet : les réseaux sociaux.</p>
+<p>Lis ce fichier du début à la fin une fois. Le jour de la soutenance, tu suis la partie « Les 12 diapos » puis la partie « La démo ».</p>
+<p>Les diapos sont dans <code>docs/slides/SocialPulse_presentation.pdf</code>.</p>
+<p>L’écran du projet : http://127.0.0.1:8501</p>
+<p>La console du stockage : http://127.0.0.1:9001</p>
+<hr>
+<h2>1. Le projet en une minute</h2>
+<p>SocialPulse lit des tweets courts en français, en anglais et en arabe. Il en sort deux choses :</p>
+<ul>
+<li>le <strong>sentiment</strong> : négatif, neutre ou positif ;</li>
+<li>les <strong>thèmes</strong> : de quoi parlent les textes de chaque langue.</li>
+</ul>
+<p>Le professeur ne veut pas seulement un modèle. Il veut une <strong>chaîne</strong>, dans cet ordre :</p>
+<p><strong>Source → Ingestion → Stockage → Analyse → Visualisation</strong></p>
+<p>Concrètement :</p>
+<p>1. La source, ce sont des fichiers JSONL déjà annotés (Cardiff NLP).</p>
+<p>2. L’ingestion les copie dans un stockage, d’abord bruts, puis nettoyés.</p>
+<p>3. Le stockage est MinIO, un espace de fichiers avec la même API qu’Amazon S3.</p>
+<p>4. Spark compte les sentiments et les mots. Un modèle prédit le sentiment. Un K-means trouve les thèmes.</p>
+<p>5. Un écran Streamlit montre tout ça. Il ne recalcule rien : il lit ce qui a déjà été produit.</p>
+<p>Tu as <strong>9 099 tweets</strong>. Ce n’est pas le débit de Twitter. C’est un extrait annoté, choisi pour pouvoir mesurer si le modèle a raison. Tu le dis toi-même, dès le début. Ce n’est pas un oubli.</p>
+<hr>
+<h2>2. Les mots à connaître</h2>
+<p>Tu dois pouvoir les dire sans lire.</p>
+<table><tbody>
+<tr><th>Mot</th><th>Ce que tu dis</th></tr>
+<tr><td><strong>Les 3 V</strong></td><td>Volume, vélocité, variété. C’est ce qui fait qu’un sujet est du big data.</td></tr>
+<tr><td><strong>Volume</strong></td><td>La quantité. Ici 9 099 lignes. Un réseau social en produit beaucoup plus. Le programme lirait un fichier plus grand sans être réécrit.</td></tr>
+<tr><td><strong>Vélocité</strong></td><td>La vitesse d’arrivée. Sur Twitter, les messages arrivent tout le temps. Mon fichier, lui, est déjà fini.</td></tr>
+<tr><td><strong>Variété</strong></td><td>Des formes différentes. Ici du texte libre, trois langues, des liens, des mentions.</td></tr>
+<tr><td><strong>Batch</strong></td><td>On traite un fichier d’un coup, pas message par message.</td></tr>
+<tr><td><strong>Micro-batch</strong></td><td>Des petits paquets, toutes les quelques secondes. Utile seulement si une API envoie des messages en continu.</td></tr>
+<tr><td><strong>Streaming</strong></td><td>Le flux en direct, message par message. Même raison : il faudrait une API live. Je ne l’ai pas.</td></tr>
+<tr><td><strong>JSONL</strong></td><td>Un fichier texte : une publication par ligne, en JSON.</td></tr>
+<tr><td><strong>Parquet</strong></td><td>Un format de fichier en colonnes, fait pour Spark et pour les lacs de données.</td></tr>
+<tr><td><strong>Bronze</strong></td><td>La copie brute, telle qu’elle arrive. Rien n’est modifié.</td></tr>
+<tr><td><strong>Silver</strong></td><td>La même donnée, nettoyée. J’enlève les liens, les <code>@mentions</code> et les caractères mal décodés.</td></tr>
+<tr><td><strong>Gold</strong></td><td>Les résultats : comptages, mots fréquents, thèmes, graphique.</td></tr>
+<tr><td><strong>MinIO</strong></td><td>Un stockage objet. On y dépose des fichiers dans un <strong>bucket</strong>, comme sur Amazon S3.</td></tr>
+<tr><td><strong>Bucket <code>socialpulse</code></strong></td><td>Le « dossier » racine. Dedans : <code>bronze/</code>, <code>silver/</code>, <code>gold/</code>.</td></tr>
+<tr><td><strong>s3a://</strong></td><td>L’adresse que Spark utilise pour lire MinIO. Exemple : <code>s3a://socialpulse/silver/tweets.parquet</code>.</td></tr>
+<tr><td><strong>Spark</strong></td><td>Le moteur qui compte sur les données. Ici il tourne sur ma machine (<code>local[*]</code>), pas sur un cluster.</td></tr>
+<tr><td><strong>MapReduce</strong></td><td>L’idée de Spark pour les mots : on émet <code>(mot, 1)</code>, puis on additionne. Dans le code : <code>flatMap</code> puis <code>reduceByKey</code>.</td></tr>
+<tr><td><strong>groupBy</strong></td><td>On regroupe. Ici : par langue et par sentiment, pour compter.</td></tr>
+<tr><td><strong>TF-IDF</strong></td><td>Une façon de transformer un texte en nombres, en donnant plus de poids aux mots qui caractérisent un texte.</td></tr>
+<tr><td><strong>Régression logistique</strong></td><td>Le modèle qui dit négatif, neutre ou positif. Un modèle par langue.</td></tr>
+<tr><td><strong>K-means</strong></td><td>Il range les textes en 4 groupes, selon les mots qu’ils partagent. Ce sont les thèmes.</td></tr>
+<tr><td><strong>ACP</strong></td><td>Elle projette les textes sur 2 axes pour pouvoir les dessiner. Elle ne sert qu’au graphique.</td></tr>
+<tr><td><strong>Macro-F1</strong></td><td>Une note de qualité du modèle, entre 0 et 1. Le hasard, pour 3 classes, vaut 0,333.</td></tr>
+<tr><td><strong>Jeu de test</strong></td><td>Des textes que le modèle n’a pas vus pendant l’apprentissage. C’est là qu’on mesure.</td></tr>
+</tbody></table>
+<hr>
+<h2>3. Ce que la fiche demande, et où c’est</h2>
+<table><tbody>
+<tr><th>La fiche</th><th>C’est fait où</th><th>Phrase si on te demande</th></tr>
+<tr><td>Choix du sujet</td><td>Tweets multilingues</td><td>Le texte est court, bruité, en plusieurs langues. Il faut une chaîne, pas un tableau.</td></tr>
+<tr><td>Problématique</td><td>Opinion + thèmes</td><td>Comment passer de ces textes à une opinion et à des thèmes, de façon reproductible ?</td></tr>
+<tr><td>Les 3 V</td><td>Volume, vélocité, variété</td><td>La variété est le V le plus net. Le volume et la vélocité, je les explique avec l’extrait.</td></tr>
+<tr><td>Ingestion</td><td><code>pipeline/ingestion.py</code>, en <strong>batch</strong></td><td>Le fichier est figé. Le batch est le mode qui correspond.</td></tr>
+<tr><td>Stockage distribué</td><td><strong>MinIO</strong>, bucket <code>socialpulse</code></td><td>API S3. Bronze, silver, gold. Le même code viserait un cloud en changeant l’adresse.</td></tr>
+<tr><td>Traitement</td><td><code>pipeline/spark_traitement.py</code></td><td><code>groupBy</code> pour les sentiments, <code>reduceByKey</code> pour les mots. 9 099 lignes lues.</td></tr>
+<tr><td>Réduction</td><td><code>pipeline/reduction.py</code></td><td>K-means, k = 4, et ACP à 2 axes. Une langue à la fois.</td></tr>
+<tr><td>Visualisation</td><td><code>app.py</code>, Streamlit et Plotly</td><td>L’écran lit les fichiers déjà calculés.</td></tr>
+</tbody></table>
+<p>Tu n’as pas à lancer le pipeline devant le professeur. Les fichiers sont déjà dans MinIO. Tu <strong>montres</strong> le résultat de chaque étape.</p>
+<hr>
+<h2>4. Les chiffres à avoir en tête</h2>
+<ul>
+<li><strong>9 099</strong> textes. <strong>3 033</strong> par langue. <strong>0</strong> texte perdu au nettoyage.</li>
+<li>Découpage : train <strong>5 517</strong>, validation <strong>972</strong>, test <strong>2 610</strong>.</li>
+<li><strong>1 011</strong> textes par classe et par langue. Le jeu est équilibré.</li>
+<li>Labels : <strong>0</strong> négatif, <strong>1</strong> neutre, <strong>2</strong> positif.</li>
+<li>Pas de date, pas d’auteur, pas de nombre de likes. On ne fait donc pas de courbe dans le temps.</li>
+<li>Test : <strong>870</strong> textes par langue, <strong>290</strong> par classe.</li>
+<li>Hasard : <strong>0,333</strong>.</li>
+<li>Macro-F1 sur le test : français <strong>0,555</strong>, anglais <strong>0,488</strong>, arabe <strong>0,430</strong>.</li>
+<li>F1 du négatif en français : <strong>0,642</strong>.</li>
+<li>Thèmes français (train, 1 839 textes) :</li>
+</ul>
+<p>  - écologie et énergie : <strong>1 364</strong></p>
+<p>  - réchauffement climatique : <strong>184</strong></p>
+<p>  - développement durable : <strong>104</strong></p>
+<p>  - biodiversité et décision politique : <strong>187</strong></p>
+<ul>
+<li>Mots que Spark retrouve en français : <code>ecologie</code> 301, <code>climatique</code> 295, <code>énergie</code> 242.</li>
+<li>L’ACP à deux axes explique peu : <strong>2,12 %</strong> en français, <strong>1,16 %</strong> en anglais, <strong>2,06 %</strong> en arabe. C’est normal pour des textes courts. Le graphique montre les groupes. Il ne résume pas tout le corpus.</li>
+</ul>
+<hr>
+<h2>5. Avant d’entrer</h2>
+<p>Dans le dossier du projet, avec le terminal :</p>
+<pre>
+cd /Users/louajlassi/Desktop/SocialPulse
+source .venv/bin/activate
+python demarrer_stockage.py
+streamlit run app.py
+</pre>
+<p>Puis ouvre trois fenêtres, dans cet ordre, et laisse-les ouvertes :</p>
+<p>1. Les diapos : <code>docs/slides/SocialPulse_presentation.pdf</code></p>
+<p>2. La console MinIO : http://127.0.0.1:9001</p>
+<p>   Utilisateur : <code>socialpulse</code></p>
+<p>   Mot de passe : <code>socialpulse-secret</code></p>
+<p>   Entre dans le bucket <strong>socialpulse</strong>. Tu dois voir <code>bronze</code>, <code>silver</code>, <code>gold</code>.</p>
+<p>3. L’écran : http://127.0.0.1:8501</p>
+<p>Si l’écran dit que les résultats ne sont pas là, le bucket n’est pas démarré. Relance <code>python demarrer_stockage.py</code>, puis rafraîchis la page. Tu n’as pas besoin de relancer tout le pipeline.</p>
+<hr>
+<h2>6. Les 12 diapos</h2>
+<p>Tu parles environ <strong>6 minutes</strong>. Une diapo, deux ou trois phrases. Tu ne lis pas tout ce qui est écrit. Ensuite tu passes à la démo.</p>
+<h3>Diapo 1 — titre</h3>
+<p><strong>À l’écran.</strong> SocialPulse. Sentiment et thèmes, français, anglais, arabe.</p>
+<p><strong>Tu dis.</strong> « Je m’appelle … Mon projet s’appelle SocialPulse. Je travaille sur des publications de réseaux sociaux, en trois langues. Je veux en sortir le sentiment, et les thèmes. »</p>
+<h3>Diapo 2 — le sujet</h3>
+<p><strong>À l’écran.</strong> Tweets courts, trois langues, sentiment, thèmes, source Cardiff NLP.</p>
+<p><strong>Tu dis.</strong> « Ce sont des textes courts, libres, avec des liens et des mentions. On ne peut pas les mettre dans un simple tableau. Il faut une chaîne : ingérer, stocker, fouiller, montrer. »</p>
+<h3>Diapo 3 — les 3 V</h3>
+<p><strong>À l’écran.</strong> Volume, vélocité, variété.</p>
+<p><strong>Tu dis.</strong> « C’est du big data par le type de données, pas parce que j’ai 9 099 lignes.</p>
+<p>Le volume : Twitter produit bien plus. J’utilise un extrait annoté pour pouvoir mesurer le modèle.</p>
+<p>La vélocité : sur la plateforme les messages arrivent en continu. Mon fichier est figé, donc j’ingère en batch.</p>
+<p>La variété : c’est le V le plus net. Texte libre, trois langues, trois classes. »</p>
+<h3>Diapo 4 — problématique</h3>
+<p><strong>À l’écran.</strong> La question, puis la réponse : MinIO, Spark, un modèle, ACP, K-means, Streamlit.</p>
+<p><strong>Tu dis.</strong> « La question : comment dégager l’opinion et les thèmes de ces textes, de façon reproductible, de la source jusqu’à l’écran ?</p>
+<p>La réponse, c’est cette chaîne. Je la montre juste après. »</p>
+<h3>Diapo 5 — architecture</h3>
+<p><strong>À l’écran.</strong> Le schéma, puis la phrase sur le batch et MinIO.</p>
+<p><strong>Tu dis, en suivant le schéma de gauche à droite.</strong> « Les JSONL entrent en batch. MinIO garde trois niveaux : bronze brut, silver nettoyé, gold pour les résultats. Spark lit le silver à l’adresse <code>s3a://socialpulse</code>. Ensuite deux analyses : le sentiment, et les thèmes. Streamlit affiche. Spark calcule sur ma machine. Le stockage, lui, est déjà au format d’un cloud. »</p>
+<h3>Diapo 6 — les données</h3>
+<p><strong>À l’écran.</strong> 9 099 textes, 3 033 par langue, les découpages, 1 011 par classe.</p>
+<p><strong>Tu dis.</strong> « Source : Cardiff NLP, <code>tweet_sentiment_multilingual</code>. 9 099 textes, autant dans chaque langue, autant dans chaque classe. Le nettoyage n’a retiré personne. Il n’y a pas de date, donc je ne trace pas une évolution dans le temps. Je mesure des fréquences et des thèmes. »</p>
+<h3>Diapo 7 — les outils</h3>
+<p><strong>À l’écran.</strong> Le tableau ingestion, MinIO, Spark, modèle, ACP, écran.</p>
+<p><strong>Tu dis, ligne par ligne, une phrase.</strong></p>
+<p>« Batch, parce que le fichier n’est pas un flux.</p>
+<p>MinIO, parce que c’est un stockage objet, la même API que S3.</p>
+<p>Spark, pour le MapReduce : <code>groupBy</code> et <code>reduceByKey</code>.</p>
+<p>Un modèle TF-IDF et régression logistique par langue, jugé sur le test.</p>
+<p>K-means pour les groupes, ACP seulement pour le dessin, une langue à la fois. Sinon les groupes sépareraient les langues, pas les sujets.</p>
+<p>Streamlit lit les fichiers. Il ne recalcule pas. »</p>
+<h3>Diapo 8 — les scores</h3>
+<p><strong>À l’écran.</strong> Hasard 0,333. Français 0,555. Anglais 0,488. Arabe 0,430.</p>
+<p><strong>Tu dis.</strong> « Le hasard est à 0,333. Les trois modèles sont au-dessus. Le français est le plus stable. L’arabe est le plus difficile : textes courts, noms propres. La classe neutre est la plus faible en anglais et en arabe. Ces notes sont sur le test, des textes que le modèle n’a pas appris. »</p>
+<h3>Diapo 9 — les thèmes</h3>
+<p><strong>À l’écran.</strong> Les quatre thèmes français, et la variance de l’ACP.</p>
+<p><strong>Tu dis.</strong> « En français, un grand groupe écologie et énergie, 1 364 textes, puis le climat, le développement durable, et la biodiversité. Spark retrouve les mêmes mots. En anglais, c’est de la conversation, des jours de la semaine. En arabe, des noms de personnes et de lieux. L’ACP n’explique que 2 % de la variance. Je le dis avant qu’on me le demande : avec des textes courts, deux axes ne résument pas le corpus. Le regroupement, lui, est fait dans l’espace TF-IDF. »</p>
+<h3>Diapo 10 — l’écran</h3>
+<p><strong>À l’écran.</strong> La liste des pages.</p>
+<p><strong>Tu dis.</strong> « Je vais maintenant montrer la chaîne en vrai : la source, l’ingestion, le stockage, l’analyse, puis l’écran. »</p>
+<p>Tu passes à la démo. La diapo 11 peut rester affichée pendant que tu montres l’ordinateur, ou tu la passes vite en disant « je suis cet ordre ».</p>
+<h3>Diapo 11 — l’ordre de la démo</h3>
+<p>Tu ne la commentes pas longtemps. Tu fais les 6 étapes de la partie suivante.</p>
+<h3>Diapo 12 — à retenir</h3>
+<p>Tu y reviens <strong>après</strong> la démo.</p>
+<p><strong>Tu dis.</strong> « J’ai un pipeline mesuré sur 9 099 tweets annotés. L’ingestion est en batch parce que le fichier est figé. Le lac est dans MinIO, API S3. Spark lit ce bucket, et le calcul reste en local. Les scores sont au-dessus du hasard, et le français est le seul jeu où les thèmes sont nets. »</p>
+<hr>
+<h2>7. La démo, dans l’ordre du professeur</h2>
+<p>Le professeur veut voir : <strong>Source, Ingestion, Stockage, Analyse, Visualisation.</strong></p>
+<p>Tu fais exactement ça. Tu parles en montrant. Tu ne relances pas les calculs.</p>
+<h3>Étape A — Source</h3>
+<p>Ouvre le dossier <code>data_official</code> dans le projet. Montre un fichier, par exemple <code>train_fr.jsonl</code>.</p>
+<p><strong>Tu dis.</strong> « Voici la source. Un fichier JSONL : une publication par ligne, avec le texte et le label. Trois langues, trois découpages. C’est un jeu public, déjà annoté, de Cardiff NLP. »</p>
+<p>Tu n’ouvres pas les neuf fichiers. Un seul suffit.</p>
+<h3>Étape B — Ingestion</h3>
+<p>Retour sur l’écran Streamlit, page <strong>Pipeline</strong> (menu de gauche).</p>
+<p><strong>Tu dis.</strong> « L’ingestion est un batch Python. Elle lit ces JSONL et écrit deux Parquet. 9 099 lignes en bronze, 9 099 en silver, zéro texte vide retiré. J’ai choisi le batch parce que la source est un dump, pas un flux. »</p>
+<p>Montre dans le tableau les lignes Ingestion et Nettoyage, et le chiffre <strong>9 099</strong>.</p>
+<h3>Étape C — Stockage</h3>
+<p>Passe à la console MinIO, http://127.0.0.1:9001, bucket <strong>socialpulse</strong>.</p>
+<p>Clique <code>bronze</code>, puis reviens, clique <code>silver</code>, puis <code>gold</code>.</p>
+<p><strong>Tu dis.</strong> « Le stockage est MinIO. C’est un stockage objet, la même API qu’Amazon S3. Le bucket s’appelle socialpulse.</p>
+<p>Bronze : le texte d’origine.</p>
+<p>Silver : le texte nettoyé.</p>
+<p>Gold : ce que Spark et le K-means ont produit, les comptages, les mots, les thèmes.</p>
+<p>Spark lit ces objets à l’adresse s3a://socialpulse. Si je changeais l’adresse du serveur, le même code écrirait dans un bucket cloud. Le serveur, pour la démo, tourne sur cette machine. »</p>
+<h3>Étape D — Analyse</h3>
+<p>Reviens sur Streamlit. Quatre pages, dans cet ordre.</p>
+<p><strong>1. Pipeline, le bas de la page.</strong></p>
+<p>Montre « Lignes lues par Spark : 9099 » et « Master Spark : local[*] ».</p>
+<p><strong>Tu dis.</strong> « Spark a lu les 9 099 lignes du silver. <code>groupBy</code> pour les sentiments, <code>reduceByKey</code> pour les mots. C’est le MapReduce. Le master est local : le calcul est sur cette machine. »</p>
+<p><strong>2. Page Tendances.</strong> Dans Langue, choisis <strong>Français</strong>.</p>
+<p><strong>Tu dis.</strong> « Ce top vient du <code>reduceByKey</code> de Spark. La page ne recalcule pas. On voit écologie, climatique, énergie. Ça annonce les thèmes. »</p>
+<p><strong>3. Page Détection des thèmes.</strong> Langue <strong>Français</strong>.</p>
+<p><strong>Tu dis.</strong> « K-means, 4 groupes, dans l’espace TF-IDF.</p>
+<p>Thème 1, écologie et énergie, 1 364 textes.</p>
+<p>Thème 2, le réchauffement climatique, 184.</p>
+<p>Thème 3, le développement durable, 104.</p>
+<p>Thème 4, biodiversité et décision politique, 187.</p>
+<p>Le nuage, c’est l’ACP. Deux axes n’expliquent que 2,1 % de la variance. Le graphique sert à voir les groupes. »</p>
+<p><strong>4. Page Analyse des sentiments.</strong> Langue <strong>Français</strong>.</p>
+<p>Montre le F1 du négatif, <strong>0,642</strong>.</p>
+<p>Dans la zone de texte, tape exactement :</p>
+<p><code>Catastrophe écologique, les océans sont en danger.</code></p>
+<p><strong>Tu dis.</strong> « Le modèle n’a pas vu cette phrase. Il répond Négatif. Il a été entraîné sur le silver, et noté sur le test. »</p>
+<h3>Étape E — Visualisation</h3>
+<p>Tu es déjà sur l’écran. Termine par la page <strong>Publications</strong>.</p>
+<p>Langue <strong>Français</strong>. Dans la recherche, tape <code>éoliennes</code>.</p>
+<p><strong>Tu dis.</strong> « L’écran est en Python, Streamlit et Plotly. Ici je retrouve les textes derrière le thème de l’énergie. Le filtre lit le silver. Rien n’est recalculé dans la page. »</p>
+<p>Puis <strong>Accueil</strong>, rapidement, si tu ne l’as pas encore montré.</p>
+<p><strong>Tu dis.</strong> « Les trois langues, et les barres de sentiment, toutes à 1 011. Le tableau, ce sont les scores de test. »</p>
+<h3>Fin</h3>
+<p>Reviens à la diapo 12 et dis la phrase de la fin.</p>
+<hr>
+<h2>8. Si le professeur pose une question</h2>
+<p><strong>Pourquoi pas de streaming ?</strong></p>
+<p>« La source est un fichier déjà écrit. Un flux n’aurait de sens qu’avec une API qui pousse des tweets en direct. Je n’ai pas cette API. Le batch est le choix qui correspond aux données. »</p>
+<p><strong>MinIO, ce n’est pas un vrai cloud.</strong></p>
+<p>« C’est un stockage objet, avec l’API S3. Bronze, silver et gold sont des préfixes dans le bucket. Spark lit <code>s3a://</code>. Pour viser Amazon S3, je change l’adresse et les clés, pas le programme. Pour la soutenance, le serveur tourne ici, pour que la démo ne dépende pas d’Internet. »</p>
+<p><strong>Pourquoi Spark en local ?</strong></p>
+<p>« Le job est le même que sur un cluster. Ce qui change, c’est le master. Ici <code>local[*]</code>, donc les cœurs de cette machine. Il a lu 9 099 lignes. »</p>
+<p><strong>9 099 lignes, ce n’est pas du big data.</strong></p>
+<p>« Le volume de la démo est un extrait annoté. Le sujet, lui, est du big data par la variété du texte et par le débit réel d’un réseau social. Le format Parquet et le job Spark ne sont pas limités à cette taille. »</p>
+<p><strong>Pourquoi l’ACP explique si peu ?</strong></p>
+<p>« Des tweets, c’est peu de mots, et le TF-IDF a des milliers de colonnes. Deux axes ne peuvent pas tout garder. Je m’en sers pour le dessin. Les thèmes viennent du K-means, pas de l’ACP. »</p>
+<p><strong>Pourquoi un modèle par langue ?</strong></p>
+<p>« Si je mélange les trois langues, les groupes se séparent par langue. Je veux des sujets, donc je calcule langue par langue. »</p>
+<p><strong>Les scores sont faibles.</strong></p>
+<p>« Ils sont au-dessus du hasard, 0,333. Le français tient. L’anglais et l’arabe sont plus durs : textes très courts, et beaucoup de noms propres. Je ne les cache pas. »</p>
+<p><strong>C’est quoi la différence bronze / silver ?</strong></p>
+<p>« Bronze, je ne touche à rien. Silver, j’enlève les URL, les mentions, et je répare les apostrophes mal décodées. Les modèles et Spark utilisent le silver. »</p>
+<hr>
+<h2>9. Ce que tu déposes</h2>
+<ul>
+<li><code>docs/livrable1_etude_prealable.pdf</code> — sujet, problématique, sources et 3 V.</li>
+<li><code>docs/livrable2_architecture.pdf</code> — ingestion, MinIO, Spark, ACP, K-means, écran.</li>
+<li><code>docs/slides/SocialPulse_presentation.pdf</code> — les diapos.</li>
+</ul>
+<p>Le jour J, tu ne lis pas ces PDF. Tu suis les parties 6 et 7 de ce fichier.</p>
+</body></html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SocialPulse</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #1f2937; }
+  .slide {
+    width: 13.333in;
+    height: 7.5in;
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    page-break-after: always;
+    break-after: page;
+  }
+  .bar { position: absolute; top: 0; left: 0; right: 0; height: 0.12in; background: #0d7a6f; }
+  .side { position: absolute; top: 0; left: 0; bottom: 0; width: 0.28in; background: #0f3a5f; }
+  h1 { margin: 0; color: #0f3a5f; font-size: 28pt; font-weight: 700; }
+  .kicker { color: #0d7a6f; font-size: 14pt; font-weight: 700; letter-spacing: 0.04em; }
+  .num { position: absolute; right: 0.45in; bottom: 0.22in; color: #4b5563; font-size: 12pt; }
+  .pad { padding: 0.42in 0.55in 0.4in; }
+  ul { margin: 0.15in 0 0; padding-left: 0.28in; }
+  li { font-size: 20pt; line-height: 1.35; margin: 0 0 0.14in; }
+  .muted { color: #4b5563; }
+  .cards { display: flex; gap: 0.22in; margin-top: 0.28in; }
+  .card {
+    background: #f4f7fb;
+    border-left: 0.08in solid #0d7a6f;
+    padding: 0.18in 0.22in 0.2in;
+    flex: 1;
+  }
+  .card h2 { margin: 0 0 0.08in; color: #0f3a5f; font-size: 16pt; }
+  .card p { margin: 0; font-size: 14pt; line-height: 1.35; }
+  .quote {
+    background: #f4f7fb;
+    margin-top: 0.35in;
+    padding: 0.4in 0.45in;
+    color: #0f3a5f;
+    font-size: 28pt;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .note { margin-top: 0.35in; font-size: 20pt; line-height: 1.4; }
+  img.wide { width: 12.2in; margin-top: 0.15in; }
+  img.chart { width: 6.6in; }
+  .split { display: flex; gap: 0.3in; margin-top: 0.15in; align-items: flex-start; }
+  .split ul li, .col li { font-size: 16pt; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.2in; }
+  td { background: #f4f7fb; padding: 0.1in 0.16in; font-size: 16pt; }
+  td.a { color: #0f3a5f; font-weight: 700; width: 1.8in; }
+  td.b { font-weight: 700; width: 3.6in; }
+  tr + tr td { border-top: 0.06in solid #fff; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 0.22in 0.35in; margin-top: 0.22in; }
+  .step { display: flex; gap: 0.16in; }
+  .n {
+    width: 0.55in; height: 0.55in; background: #0f3a5f; color: #fff;
+    font-weight: 700; font-size: 18pt; display: flex; align-items: center; justify-content: center;
+    flex: none;
+  }
+  .step:nth-child(even) .n { background: #0d7a6f; }
+  .step strong { display: block; color: #0f3a5f; font-size: 18pt; }
+  .step span { font-size: 14pt; }
+  .shot { width: 7.3in; margin-top: 0.08in; border: 1px solid #d5dee8; }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <div class="side"></div>
+  <div class="pad" style="padding-top: 1.7in; padding-left: 0.8in;">
+    <div class="kicker">FOUILLE DE DONNÉES MASSIVES · MASTER IA · M2</div>
+    <h1 style="font-size: 60pt; margin-top: 0.15in;">SocialPulse</h1>
+    <p style="font-size: 24pt; line-height: 1.35; max-width: 10in;">
+      Sentiment et thèmes dans des publications de réseaux sociaux, en français, anglais et arabe.
+    </p>
+    <p class="muted" style="font-size: 16pt; margin-top: 1.1in;">Pipeline · Spark · ACP et K-means · Streamlit</p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="bar"></div>
+  <div class="pad">
+    <h1>Le sujet</h1>
+    <div class="split">
+      <ul style="width: 6.4in;">
+        <li>Publications courtes issues de Twitter.</li>
+        <li>Trois langues : français, anglais, arabe.</li>
+        <li>Deux questions : le sentiment, puis les thèmes.</li>
+        <li>Texte libre, bruité, non structuré : une chaîne de fouille, pas un simple tableau.</li>
+      </ul>
+      <div style="width: 5.3in;">
+        <div class="card" style="margin-bottom: 0.18in;"><h2>Sentiment</h2><p>Négatif, neutre ou positif. Un modèle par langue.</p></div>
+        <div class="card" style="margin-bottom: 0.18in;"><h2>Thèmes</h2><p>K-means, 4 groupes. Une langue à la fois.</p></div>
+        <div class="card"><h2>Source</h2><p>Cardiff NLP, tweet_sentiment_multilingual.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="num">2 / 12</div>
+</section>
+
+<section class="slide">
+  <div class="bar"></div>
+  <div class="pad">
+    <h1>Pourquoi c’est du big data : les 3 V</h1>
+    <div class="cards">
+      <div class="card"><h2>Volume</h2><p>9 099 tweets annotés sur cette machine. Un réseau social en produit bien plus. Cet extrait sert à mesurer le modèle. Le même Parquet et le même Spark lisent un fichier plus grand.</p></div>
+      <div class="card"><h2>Vélocité</h2><p>Sur la plateforme, les messages arrivent en continu. Ici le fichier est figé. L’ingestion exécutée est un batch. Un flux supposerait une API live.</p></div>
+      <div class="card"><h2>Variété</h2><p>Texte libre, trois langues, trois classes. Le français parle d’écologie. L’anglais est de la conversation. L’arabe cite des personnes et des lieux.</p></div>
+    </div>
+  </div>
+  <div class="num">3 / 12</div>
+</section>
+
+<section class="slide">
+  <div class="bar"></div>
+  <div class="pad">
+    <h1>Problématique</h1>
+    <div class="quote">Comment dégager l’opinion et les thèmes d’un corpus de publications courtes, multilingues et non structurées ?</div>
+    <p class="note">Réponse : un lac dans MinIO (API S3), Spark pour les comptages, un modèle par langue, une ACP et un K-means, puis Streamlit.</p>
+  </div>
+  <div class="num">4 / 12</div>
+</section>
+
+<section class="slide">
+  <div class="bar"></div>
+  <div class="pad">
+    <h1>Architecture exécutée</h1>
+    <img class="wide" src="images/pipeline.png" alt="Schéma du pipeline SocialPulse">
+    <p class="muted" style="font-size: 16pt; margin-top: 0.2in;">Batch, parce que la source est un dump. Stockage MinIO, API S3, bucket socialpulse. Spark lit s3a://socialpulse. Le calcul reste en local.</p>
+  </div>
+  <div class="num">5 / 12</div>
+</section>
+
+<section class="slide">
+  <div class="bar"></div>
+  <div class="pad">
+    <h1>Les données</h1>
+    <div class="split">
+      <img class="chart" src="images/langues.png" alt="3 033 textes par langue">
+      <ul>
+        <li>9 099 textes après nettoyage.</li>
+        <li>0 texte vide retiré.</li>
+        <li>Train 5 517, validation 972, test 2 610.</li>
+        <li>1 011 textes par classe et par langue.</li>
+        <li>Labels : 0 négatif, 1 neutre, 2 positif.</li>
+        <li>Pas de date, pas d’auteur, pas de likes.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="num">6 / 12</div>
+</section>
+
+<section class="slide">
+  <div class="bar"></div>
+  <div class="pad">
+    <h1>Outils, et pourquoi ceux-là</h1>
+    <table>
+      <tr><td class="a">Ingestion</td><td class="b">Python, batch</td><td>Fichier figé, pas un flux.</td></tr>
+      <tr><td class="a">Stockage</td><td class="b">MinIO, API S3</td><td>Bucket socialpulse, Parquet bronze / silver / gold.</td></tr>
+      <tr><td class="a">Traitement</td><td class="b">Spark 4.3, local[*]</td><td>groupBy et reduceByKey. Java 21.</td></tr>
+      <tr><td class="a">Fouille</td><td class="b">TF-IDF + logistique</td><td>Un modèle par langue, test jamais vu.</td></tr>
+      <tr><td class="a">Réduction</td><td class="b">ACP + K-means, k = 4</td><td>Une langue à la fois.</td></tr>
+      <tr><td class="a">Écran</td><td class="b">Streamlit et Plotly</td><td>Lit les fichiers déjà calculés.</td></tr>
+    </table>
+  </div>
+  <div class="num">7 / 12</div>
+</section>
+
+<section class="slide">
+  <div class="bar"></div>
+  <div class="pad">
+    <h1>Modèles de sentiment, sur le test</h1>
+    <div class="split">
+      <img class="chart" src="images/scores.png" alt="F1 par classe sur le test, lu dans metriques.json">
+      <ul>
+        <li>Hasard pour 3 classes : 0,333.</li>
+        <li>Français : macro-F1 0,555.</li>
+        <li>Anglais : macro-F1 0,488.</li>
+        <li>Arabe : macro-F1 0,430.</li>
+        <li>870 textes de test par langue, 290 par classe.</li>
+        <li>Le neutre est le plus difficile en anglais et en arabe.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="num">8 / 12</div>
+</section>
+
+<section class="slide">
+  <div class="bar"></div>
+  <div class="pad">
+    <h1>Thèmes français, jeu d’entraînement</h1>
+    <div class="split">
+      <img class="chart" src="images/acp_fr.png" alt="Projection ACP des textes français">
+      <ul>
+        <li>1 839 textes par langue.</li>
+        <li>K-means dans l’espace TF-IDF.</li>
+        <li>L’ACP ne sert qu’au graphique.</li>
+        <li>Deux axes : 2,12 % de variance en français, 1,16 % en anglais, 2,06 % en arabe.</li>
+        <li>L’anglais reste de la conversation. L’arabe fait ressortir des noms cités.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="num">9 / 12</div>
+</section>
+
+<section class="slide">
+  <div class="bar"></div>
+  <div class="pad">
+    <h1>Ce que l’écran montre</h1>
+    <div class="split">
+      <div>
+        <img class="shot" style="width: 6.15in;" src="images/ecran_accueil.png" alt="Accueil : 9 099 textes et comptages Spark par langue">
+        <p class="muted" style="font-size: 14pt; margin: 0.08in 0 0;">Accueil : 9 099 textes, 3 langues, comptages Spark.</p>
+      </div>
+      <div>
+        <img class="shot" style="width: 6.15in;" src="images/ecran_sentiments.png" alt="Sentiments : texte saisi en français, prédit Négatif">
+        <p class="muted" style="font-size: 14pt; margin: 0.08in 0 0;">Sentiments : français, texte saisi, prédit Négatif.</p>
+      </div>
+    </div>
+    <p class="muted" style="font-size: 15pt; margin-top: 0.12in;">Le même menu ouvre les thèmes, les tendances, les publications et le pipeline.</p>
+  </div>
+  <div class="num">10 / 12</div>
+</section>
+
+<section class="slide">
+  <div class="bar"></div>
+  <div class="pad">
+    <h1>Démonstration, dans cet ordre</h1>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><strong>MinIO puis Pipeline</strong><span>Bucket socialpulse, puis 9 099 lignes lues par Spark.</span></div></div>
+      <div class="step"><div class="n">2</div><div><strong>Accueil</strong><span>Trois langues, barres à 1 011, scores de test.</span></div></div>
+      <div class="step"><div class="n">3</div><div><strong>Tendances</strong><span>Français. Dire que le top vient de Spark.</span></div></div>
+      <div class="step"><div class="n">4</div><div><strong>Thèmes</strong><span>Quatre thèmes, puis le nuage. 2,1 % de variance.</span></div></div>
+      <div class="step"><div class="n">5</div><div><strong>Sentiment</strong><span>Taper une phrase sur l’écologie. Résultat : Négatif.</span></div></div>
+      <div class="step"><div class="n">6</div><div><strong>Publications</strong><span>Chercher « éoliennes » pour montrer les textes.</span></div></div>
+    </div>
+  </div>
+  <div class="num">11 / 12</div>
+</section>
+
+<section class="slide">
+  <div class="bar"></div>
+  <div class="pad">
+    <h1>À retenir</h1>
+    <ul>
+      <li>Un pipeline mesuré sur 9 099 tweets annotés, pas sur le débit entier d’un réseau.</li>
+      <li>Ingestion en batch, parce que le fichier est figé.</li>
+      <li>Le lac est dans MinIO, API S3. Spark lit ce bucket. Le calcul reste en local.</li>
+      <li>Les trois modèles dépassent le hasard. Le français est le seul jeu où les thèmes sont nets.</li>
+      <li>Phrase de démo : « Catastrophe écologique, les océans sont en danger. » Le modèle répond Négatif.</li>
+    </ul>
+  </div>
+  <div class="num">12 / 12</div>
+</section>
+
+</body>
+</html>

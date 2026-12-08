@@ -1,0 +1,101 @@
+{
+  "fr": {
+    "n_train": 1839,
+    "n_validation": 324,
+    "n_test": 870,
+    "validation": {
+      "accuracy": 0.608,
+      "macro_f1": 0.607
+    },
+    "test": {
+      "accuracy": 0.5575,
+      "macro_f1": 0.5549,
+      "par_classe": {
+        "Négatif": {
+          "precision": 0.6178343949044586,
+          "recall": 0.6689655172413793,
+          "f1-score": 0.6423841059602649,
+          "support": 290.0
+        },
+        "Neutre": {
+          "precision": 0.5457627118644067,
+          "recall": 0.5551724137931034,
+          "f1-score": 0.5504273504273505,
+          "support": 290.0
+        },
+        "Positif": {
+          "precision": 0.49808429118773945,
+          "recall": 0.4482758620689655,
+          "f1-score": 0.47186932849364793,
+          "support": 290.0
+        }
+      }
+    }
+  },
+  "en": {
+    "n_train": 1839,
+    "n_validation": 324,
+    "n_test": 870,
+    "validation": {
+      "accuracy": 0.5278,
+      "macro_f1": 0.5224
+    },
+    "test": {
+      "accuracy": 0.4943,
+      "macro_f1": 0.4883,
+      "par_classe": {
+        "Négatif": {
+          "precision": 0.4725,
+          "recall": 0.6517241379310345,
+          "f1-score": 0.5478260869565217,
+          "support": 290.0
+        },
+        "Neutre": {
+          "precision": 0.45021645021645024,
+          "recall": 0.3586206896551724,
+          "f1-score": 0.39923224568138194,
+          "support": 290.0
+        },
+        "Positif": {
+          "precision": 0.5732217573221757,
+          "recall": 0.4724137931034483,
+          "f1-score": 0.5179584120982986,
+          "support": 290.0
+        }
+      }
+    }
+  },
+  "ar": {
+    "n_train": 1839,
+    "n_validation": 324,
+    "n_test": 870,
+    "validation": {
+      "accuracy": 0.5957,
+      "macro_f1": 0.5946
+    },
+    "test": {
+      "accuracy": 0.431,
+      "macro_f1": 0.4301,
+      "par_classe": {
+        "Négatif": {
+          "precision": 0.4241573033707865,
+          "recall": 0.5206896551724138,
+          "f1-score": 0.4674922600619195,
+          "support": 290.0
+        },
+        "Neutre": {
+          "precision": 0.37142857142857144,
+          "recall": 0.3586206896551724,
+          "f1-score": 0.3649122807017544,
+          "support": 290.0
+        },
+        "Positif": {
+          "precision": 0.5128205128205128,
+          "recall": 0.41379310344827586,
+          "f1-score": 0.4580152671755725,
+          "support": 290.0
+        }
+      }
+    }
+  }
+}
